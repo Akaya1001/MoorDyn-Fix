@@ -1,65 +1,70 @@
 {
-  "lines": 8388,
-  "hanging": 1980,
-  "hanging_no_horizontal_tension": 923,
-  "in_band": 368,
-  "high_del": 296,
-  "high_del_in_band": 172,
-  "high_del_out_of_band": 124,
+  "lines": 7920,
+  "hanging": 1848,
+  "hanging_no_horizontal_tension": 855,
+  "in_band": 978,
+  "high_del": 272,
+  "high_del_in_band": 257,
+  "high_del_out_of_band": 15,
+  "vertical_motion_only": {
+    "in_band": 334,
+    "high_del_in_band": 156,
+    "high_del_out_of_band": 116
+  },
   "no_horizontal_tension": {
-    "in_band": 197,
-    "in_band_high_del": 120,
-    "out_of_band": 726,
-    "out_of_band_high_del": 4
+    "in_band": 206,
+    "in_band_high_del": 107,
+    "out_of_band": 649,
+    "out_of_band_high_del": 5
   },
   "inclined": {
-    "in_band": 171,
-    "in_band_high_del": 52,
-    "out_of_band": 886,
-    "out_of_band_high_del": 120
+    "in_band": 772,
+    "in_band_high_del": 150,
+    "out_of_band": 221,
+    "out_of_band_high_del": 10
   },
   "DEL_hanging": {
-    "n": 1980,
-    "median": 11.13,
-    "p95": 51.71,
+    "n": 1848,
+    "median": 11.22,
+    "p95": 51.56,
     "max": 128.62
   },
   "DEL_in_band": {
-    "n": 368,
-    "median": 28.26,
-    "p95": 72.46,
-    "max": 122.44
-  },
-  "DEL_out_of_band": {
-    "n": 1612,
-    "median": 9.57,
-    "p95": 38.38,
+    "n": 978,
+    "median": 16.28,
+    "p95": 65.57,
     "max": 128.62
   },
+  "DEL_out_of_band": {
+    "n": 870,
+    "median": 8.22,
+    "p95": 21.69,
+    "max": 107.63
+  },
   "DEL_out_of_band_no_horizontal_tension": {
-    "n": 726,
-    "median": 8.06,
-    "p95": 20.53,
+    "n": 649,
+    "median": 8.01,
+    "p95": 20.58,
     "max": 54.17
   },
   "DEL_in_band_no_horizontal_tension": {
-    "n": 197,
-    "median": 36.4,
-    "p95": 79.07,
+    "n": 206,
+    "median": 31.54,
+    "p95": 77.98,
     "max": 122.44
   },
   "DEL_other_lines": {
-    "n": 6408,
-    "median": 84.21,
-    "p95": 236.38,
+    "n": 6072,
+    "median": 84.18,
+    "p95": 238.3,
     "max": 404.3
   },
   "T_min_kn": 244.0,
   "T_min_over_mean": 0.44,
-  "T_min_median_kn": 669.7,
+  "T_min_median_kn": 665.9,
   "node_weight_kn": [
     36.5,
     131.4
   ],
-  "DFF10_D25_above_1": 30
+  "DFF10_D25_above_1": 29
 }

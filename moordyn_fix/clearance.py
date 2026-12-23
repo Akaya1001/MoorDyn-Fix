@@ -1,8 +1,9 @@
 """Static touchdown clearance of the MoorDyn grid, evaluated before any dynamic simulation.
 
 A line is susceptible to the nodal contact artefact if a node lies within the band that the
-touchdown point sweeps. Two motions contribute: vertical fairlead motion (standard deviation
-sigma_z) and horizontal drift, which changes the suspended length of semi-slack lines.
+touchdown point sweeps along the line. Its standard deviation sigma_s equals that of the vertical
+fairlead motion, sigma_z, for a line without horizontal tension. If some horizontal tension
+remains, horizontal fairlead motion changes the suspended length as well and sigma_s >> sigma_z.
 
 The artefact needs a steep line at touchdown. A tensioned catenary leaves the seabed tangentially
 with radius a = T_h / w; if a is much larger than the segment length, nodes lift off gradually.
@@ -14,7 +15,8 @@ from typing import Any
 
 import numpy as np
 
-from .trajectory import static_touchdown
+from .paths import TRAJ_DIR
+from .trajectory import load_trajectory, static_touchdown
 
 RATIO_LIMIT = 3.0
 #: Touchdown radius T_h / w in segment lengths above which a line counts as a resolved catenary.
@@ -26,6 +28,17 @@ def node_clearance(s_susp: float, length: float, num_segs: int) -> float:
     dl = length / num_segs
     phase = (s_susp / dl) % 1.0
     return min(phase, 1.0 - phase) * dl
+
+
+def touchdown_sweep_std(props: dict[str, Any], fair: np.ndarray) -> float:
+    """Standard deviation of the quasi-static suspended length over a fairlead trajectory (time, 3)."""
+    return float(np.std([static_touchdown(props, x)["s_susp"] for x in fair]))
+
+
+def stored_sweep_std(uid: str) -> float:
+    """``touchdown_sweep_std`` of a published trajectory, sampled every 0.5 s."""
+    tr = load_trajectory(TRAJ_DIR / f"{uid}.npz")
+    return touchdown_sweep_std(tr["props"], tr["fair"][tr["window"]][::10])
 
 
 def shifted_fairlead(props: dict[str, Any], fair: np.ndarray, distance: float, heave: float = 0.0) -> np.ndarray:

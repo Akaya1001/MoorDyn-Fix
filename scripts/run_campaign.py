@@ -142,6 +142,11 @@ def build_jobs() -> list[dict[str, Any]]:
         for kb in (3e5, 3e7):
             add("seabed", uid, "feam", 40, kb=kb)
 
+    # The static finite-element solver fails on some meshes; these replace 40 and 60 elements
+    for uid in ("S3", "S4", "S5", "V2"):
+        for n in (42, 50):
+            add("reference", uid, "feam", n)
+
     # Coupling-step and filter studies on artefact-free grids
     for uid, n in (("S1", 41), ("S2", 41), ("V1", 40)):
         for sub in (1, 2, 5, 10, 25):

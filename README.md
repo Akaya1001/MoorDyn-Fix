@@ -21,7 +21,7 @@ simulated platform motions.
 |---|---|---|---|
 | MoorDyn-C v2.7.2, 40 segments | **118.0** | **122.4** | 5.1 |
 | MoorDyn-C v2.7.2 with contact patch, 40 segments | 18.2 | 11.2 | 5.0 |
-| Finite elements (FEAMooring, 60 elements) | 19.4 | 12.3 | 5.0 |
+| Finite elements (FEAMooring, 80 elements) | 19.3 | 12.4 | 4.9 |
 | Closed-form solution | 17.6 | 11.0 | 4.8 |
 
 S1 and S2 are 15 MW mooring chains with a node close to the touchdown point at 40 segments. V1 has no
@@ -35,8 +35,10 @@ pip install -r requirements.txt
 python scripts/check_touchdown_clearance.py decks/S2_moordyn_N40.dat --line-id 1 --sigma-z 0.27 --drift-z -1.13
 ```
 
-`--sigma-z` is the standard deviation of vertical fairlead motion. `--drift-x` and `--drift-z` shift the
-fairlead to its mean position under load, `--surge` adds slow horizontal motion. The script needs no compiled
+A node within three standard deviations of the touchdown point motion marks 94 % of the hanging lines with high
+fatigue loads in our archive (1848 lines). `--sigma-z` is the standard deviation of vertical fairlead motion. `--drift-x` and `--drift-z` shift the
+fairlead to its mean position under load, `--surge` adds slow horizontal motion. Do not leave it out for slightly inclined lines: it moves
+their touchdown point by metres. The script needs no compiled
 library. It reads MoorDyn v2 input files.
 
 ## Use the contact patch
@@ -51,7 +53,8 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build
 The patch replaces the on/off contact of a node by a ramp over the height that the node represents. It
 changes only `source/Line.cpp`, needs no new input, and leaves flat, tensioned lines practically unchanged.
 
-Limits: contact is spread over up to half a segment above and below the seabed, so node positions near
+Limits: with seabed friction the results are not mesh-converged, and there is no independent reference. Single
+meshes can still deviate, so check governing lines with a second segment count or finite elements. Contact is spread over up to half a segment above and below the seabed, so node positions near
 touchdown have no physical meaning. The ramp height depends on the mesh, so the patch is a regularization
 and not a converging contact model. It was tested in still water only. It is not part of the official
 MoorDyn release.
@@ -77,14 +80,14 @@ The finished results are in `data/results/campaign.csv`, one row per run.
 | `scripts/` | Campaign, figures, tables, input-file check, archive statistics |
 | `decks/` | Stand-alone MoorDyn and FEAMooring input files of S1, S2, V1 and T1 |
 | `data/trajectories/` | Platform motions of the nine benchmark lines and of the five-seed runs |
-| `data/results/` | Campaign results and statistics of all 8388 lines of the farm archive |
+| `data/results/` | Campaign results and statistics of all 7920 lines of the farm archive |
 
 The trajectories of the 50-line sample (`P01`–`P50`) will be part of the Zenodo archive. Without them, run the
 campaign with `--blocks` and leave out `sample`.
 
 If you drive a mooring solver with recorded motion, read the section on boundary motion in
 [`drivers/README.md`](drivers/README.md) first. A coupling step of 0.05 s cuts the calculated fatigue load of
-a hanging chain by up to one half.
+a hanging chain by about a quarter.
 
 ## License
 

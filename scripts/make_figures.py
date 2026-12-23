@@ -16,6 +16,7 @@ from matplotlib.patches import Rectangle  # noqa: E402
 from scipy.signal import welch  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from moordyn_fix.clearance import stored_sweep_std  # noqa: E402
 from moordyn_fix.paths import FIG_DIR, RESULTS_DIR  # noqa: E402
 from moordyn_fix.results import load_campaign, select, value  # noqa: E402
 
@@ -53,9 +54,9 @@ def schematic(ax: plt.Axes) -> None:
     ax.axis("off")
     title(ax, "(a) Seabed contact formulations")
     node = np.array([[0.2, 0.03], [1.1, 0.03], [1.9, 0.30], [2.25, 1.35], [2.4, 2.35]])
-    for x0, head, foot, key in ((0.0, "Finite element", "distributed along spline", "feam"),
+    for x0, head, foot, key in ((0.0, "Finite element", "along the element", "feam"),
                                 (3.45, "Stock MoorDyn", r"switch at $z_i=-h_\mathrm{d}$", "mdc"),
-                                (6.9, "ContBed", r"ramp over $H_{\mathrm{dual},i}$", "contbed")):
+                                (6.9, "ContBed", r"ramp over $H_{\mathrm{r},i}$", "contbed")):
         ax.add_patch(Rectangle((x0, -0.6), 2.9, 0.6, facecolor="#E2E8F0"))
         ax.plot([x0, x0 + 2.9], [0, 0], color="#334155", lw=1.0)
         ax.text(x0 + 1.45, 2.85, head, ha="center", fontsize=7.2, fontweight="bold")
@@ -113,7 +114,7 @@ def fig_mechanism() -> None:
         k = (f >= 0.015) & (f <= 5.0)
         ax.loglog(f[k], s[k], color=COL[col], ls=ls, lw=lw, label=lab)
     ax.axvline(2.0, color="#94A3B8", lw=0.8)
-    ax.text(2.08, 1.6e-7, "input\nlow-pass", fontsize=6.4, color="#475569")
+    ax.text(1.9, 2.5e5, "input low-pass", fontsize=6.4, color="#475569", ha="right", va="center")
     ax.set(xlim=(0.015, 5.0), ylim=(1e-7, 1e6), xlabel="Frequency (Hz)", ylabel=r"$S_{TT}$ (kN$^2$ Hz$^{-1}$)")
     ax.legend(loc="lower left")
     title(ax, "(d) Tension spectrum over 3600 s")
@@ -143,18 +144,19 @@ def fig_phase(df: pd.DataFrame) -> None:
     title(axes[0], "(a) DEL, case S2")
     title(axes[1], "(b) Mean tension, case S2")
     ax = axes[2]
+    sweep = {u: stored_sweep_std(u) for u in SLACK}
     refs = {u: value(df, u, "closed_form") for u in SLACK}
     for s in ("mdf421", "mdc", "contbed"):
         r = select(df, None, s, n=list(range(34, 47)))
         r = r[r["uid"].isin(SLACK)]
-        ax.scatter(r["d_node_m"] / r["sigma_z_m"], r["DEL_kn"] / r["uid"].map(refs), s=11, color=COL[s],
+        ax.scatter(r["d_node_m"] / r["uid"].map(sweep), r["DEL_kn"] / r["uid"].map(refs), s=11, color=COL[s],
                    marker=MARK[s], alpha=0.75, linewidths=0)
     ax.axhline(1.0, color=COL["closed_form"], ls="--", lw=0.9)
     ax.axvline(3.0, color="#64748B", lw=0.8)
-    ax.text(3.4, 13.0, r"$3\,\sigma_z$", fontsize=7, color="#475569")
-    ax.set(yscale="log", xlim=(-0.5, 25), xlabel=r"$d_\mathrm{node}/\sigma_{z}$", ylabel="DEL / closed form")
+    ax.text(3.5, 8.0, r"$3\,\sigma_s$", fontsize=7, color="#475569")
+    ax.set(yscale="log", xlim=(-0.5, 25), xlabel=r"$d_\mathrm{node}/\sigma_{s}$", ylabel="DEL / closed form")
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))
-    title(ax, "(c) Seven slack cases")
+    title(ax, "(c) Seven hanging lines")
     fig.legend(handles=[*handles, h], loc="lower center", ncol=5, columnspacing=1.4)
     save(fig, "fig02_phase_versions.pdf")
 
@@ -217,7 +219,7 @@ def fig_sensitivity(df: pd.DataFrame) -> None:
     ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))
     ax.xaxis.set_minor_formatter(mticker.NullFormatter())
     ax.legend(ncol=2, loc="lower left")
-    title(ax, "(d) Coupling step, grids without a node in the band")
+    title(ax, "(d) Coupling step, no node in band")
     save(fig, "fig03_convergence_physics.pdf")
 
 
@@ -231,33 +233,34 @@ def fig_sample(df: pd.DataFrame) -> None:
     ref = {u: value(p, u, "feam") for u in slack + taut}
     cf = {u: value(p, u, "closed_form") for u in slack}
     ref = {u: (v if np.isfinite(v) else cf.get(u, np.nan)) for u, v in ref.items()}
-    x = {u: float((p.loc[(p["uid"] == u) & (p["n"] == 40) & (p["solver"] == "mdc"), "d_node_m"]
-                   / p.loc[(p["uid"] == u) & (p["n"] == 40) & (p["solver"] == "mdc"), "sigma_z_m"]).iloc[0])
-         for u in slack if np.isfinite(value(p, u, "mdc"))}
+    sweep = {u: stored_sweep_std(u) for u in slack}
+    d_node = {u: float(p.loc[(p["uid"] == u) & (p["n"] == 40) & (p["solver"] == "mdc"), "d_node_m"].iloc[0]) for u in slack}
+    x = {u: d_node[u] / sweep[u] for u in slack}
     ax = axes[0]
     for s, n, lab in (("mdc", 40, "stock $N=40$"), ("contbed", 40, "ContBed $N=40$"), ("contbed", 80, "ContBed $N=80$")):
         ax.scatter(list(x.values()), [value(p, u, s, n) / ref[u] for u in x], s=17, marker=MARK[s], color=COL[s],
                    facecolors="none" if n == 80 else COL[s], linewidths=0.8, alpha=0.85, label=lab)
     ax.axhline(1.0, color=COL["closed_form"], ls="--", lw=0.9)
     ax.axvline(3.0, color="#64748B", lw=0.8)
-    ax.set(yscale="log", xlabel=r"$d_\mathrm{node}/\sigma_{z}$ at $N=40$", ylabel="DEL / finite element")
+    ax.text(3.3, 11.0, r"$3\,\sigma_s$", fontsize=7, color="#475569")
+    ax.set(yscale="log", ylim=(0.6, 20), xlabel=r"$d_\mathrm{node}/\sigma_{s}$ at $N=40$", ylabel="DEL / finite element")
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))
     ax.legend(loc="upper right")
-    title(ax, "(a) 40 vertically slack lines")
+    title(ax, "(a) 40 hanging lines")
     ax = axes[1]
-    lim = (1e-6, 1e2)
+    lim = (1e-5, 3e2)
     ax.plot(lim, lim, color="#94A3B8", lw=0.8)
     ax.axhline(1.0, color="#64748B", ls=":", lw=0.9)
     ax.axvline(1.0, color="#64748B", ls=":", lw=0.9)
     c = "DFF10_D_25yr"
-    for group, fc, mk, s, lab in ((slack, COL["mdc"], "^", "mdc", "slack, stock"), (slack, COL["contbed"], "D", "contbed", "slack, ContBed"),
+    for group, fc, mk, s, lab in ((slack, COL["mdc"], "^", "mdc", "hanging, stock"), (slack, COL["contbed"], "D", "contbed", "hanging, ContBed"),
                                   (taut, "none", "o", "mdc", "taut, stock")):
         xs = [value(p, u, "feam", col=c) for u in group]
         ax.scatter(xs, [value(p, u, s, col=c) for u in group], s=17, marker=mk, facecolors=fc,
                    edgecolors=COL["taut"] if fc == "none" else fc, linewidths=1.0, alpha=0.85, label=lab)
     ax.set(xscale="log", yscale="log", xlim=lim, ylim=lim, xlabel=r"DFF$\,\cdot D_{25}$, finite element",
            ylabel=r"DFF$\,\cdot D_{25}$, $N=40$")
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper left")
     title(ax, "(b) Single-sea-state damage, 50 lines")
     save(fig, "fig04_population_dnv25.pdf")
 

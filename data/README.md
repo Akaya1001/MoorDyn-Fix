@@ -15,4 +15,5 @@ output), the MoorDyn input file, the line number and the sea state.
 `results/campaign.csv`: one row per single-line run with solver, segment count, parameters, damage-equivalent load
 (`DEL_kn`), mean, minimum and maximum tension, and node clearance.
 `results/coupled_runs.csv`: loads of the 24 coupled OpenFAST runs.
-`results/archive_lines.csv.gz`: static geometry and loads of all 8388 lines of the farm archive.
+`results/archive_lines.csv.gz`: static geometry and loads of all 7920 lines of the farm archive
+(runs simulated twice are counted once). `s_susp_std_m` is the standard deviation of the quasi-static suspended length.
