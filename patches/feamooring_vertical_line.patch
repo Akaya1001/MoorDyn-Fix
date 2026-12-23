@@ -1,0 +1,163 @@
+--- a/modules/feamooring/src/FEAM.f90
++++ b/modules/feamooring/src/FEAM.f90
+@@ -196,13 +196,39 @@
+         Temp = 0.0
+         DO J = 2,p%NumElems+1
+             Temp = Temp+p%Elength(I)
+-            p%GLUZR(I,J,1) = InitOut%LAnchxi(I)+(InitOut%LFairxt(I)- InitOut%LAnchxi(I))*Temp/Curv
+-            p%GLUZR(I,J,3) = InitOut%LAnchyi(I)+(InitOut%LFairyt(I)- InitOut%LAnchyi(I))*Temp/Curv
+-            p%GLUZR(I,J,5) = InitOut%LAnchzi(I)+(InitOut%LFairzt(I)- InitOut%LAnchzi(I))*Temp/Curv
+-
+-            p%GLUZR(I,J,2) = (InitOut%LFairxt(I)-InitOut%LAnchxi(I))/Dist
+-            p%GLUZR(I,J,4) = (InitOut%LFairyt(I)-InitOut%LAnchyi(I))/Dist
+-            p%GLUZR(I,J,6) = (InitOut%LFairzt(I)-InitOut%LAnchzi(I))/Dist
++            IF (Curv > InitOut%LFairzt(I) - InitOut%LAnchzi(I) + SQRT((InitOut%LFairxt(I)-InitOut%LAnchxi(I))**2 + (InitOut%LFairyt(I)-InitOut%LAnchyi(I))**2) - 40.0_ReKi) THEN
++                ! Smooth rounded L-catenary initial guess (quarter-circle bend radius R=30m) for slack/semi-slack chains
++                IF (Temp <= Curv - (InitOut%LFairzt(I) - InitOut%LAnchzi(I)) - 23.56_ReKi) THEN
++                    p%GLUZR(I,J,1) = InitOut%LAnchxi(I)+(InitOut%LFairxt(I)-InitOut%LAnchxi(I))*(1.0_ReKi - 30.0_ReKi/MAX(35.0_ReKi, SQRT((InitOut%LFairxt(I)-InitOut%LAnchxi(I))**2 + (InitOut%LFairyt(I)-InitOut%LAnchyi(I))**2)))*Temp/MAX(1.0_ReKi, Curv-(InitOut%LFairzt(I)-InitOut%LAnchzi(I))-23.56_ReKi)
++                    p%GLUZR(I,J,3) = InitOut%LAnchyi(I)+(InitOut%LFairyt(I)-InitOut%LAnchyi(I))*(1.0_ReKi - 30.0_ReKi/MAX(35.0_ReKi, SQRT((InitOut%LFairxt(I)-InitOut%LAnchxi(I))**2 + (InitOut%LFairyt(I)-InitOut%LAnchyi(I))**2)))*Temp/MAX(1.0_ReKi, Curv-(InitOut%LFairzt(I)-InitOut%LAnchzi(I))-23.56_ReKi)
++                    p%GLUZR(I,J,5) = InitOut%LAnchzi(I)
++                    p%GLUZR(I,J,2) = (InitOut%LFairxt(I)-InitOut%LAnchxi(I))/MAX(1.0_ReKi, SQRT((InitOut%LFairxt(I)-InitOut%LAnchxi(I))**2 + (InitOut%LFairyt(I)-InitOut%LAnchyi(I))**2))
++                    p%GLUZR(I,J,4) = (InitOut%LFairyt(I)-InitOut%LAnchyi(I))/MAX(1.0_ReKi, SQRT((InitOut%LFairxt(I)-InitOut%LAnchxi(I))**2 + (InitOut%LFairyt(I)-InitOut%LAnchyi(I))**2))
++                    p%GLUZR(I,J,6) = 0.0_ReKi
++                ELSE IF (Temp < Curv - (InitOut%LFairzt(I) - InitOut%LAnchzi(I)) + 23.56_ReKi) THEN
++                    ! Quarter-circle arc of length pi/2 * 30 = 47.12m (theta in [0, pi/2])
++                    p%GLUZR(I,J,6) = SIN(1.5707963_ReKi * (Temp - (Curv - (InitOut%LFairzt(I) - InitOut%LAnchzi(I)) - 23.56_ReKi)) / 47.12_ReKi)
++                    p%GLUZR(I,J,2) = COS(1.5707963_ReKi * (Temp - (Curv - (InitOut%LFairzt(I) - InitOut%LAnchzi(I)) - 23.56_ReKi)) / 47.12_ReKi) * (InitOut%LFairxt(I)-InitOut%LAnchxi(I))/MAX(1.0_ReKi, SQRT((InitOut%LFairxt(I)-InitOut%LAnchxi(I))**2 + (InitOut%LFairyt(I)-InitOut%LAnchyi(I))**2))
++                    p%GLUZR(I,J,4) = COS(1.5707963_ReKi * (Temp - (Curv - (InitOut%LFairzt(I) - InitOut%LAnchzi(I)) - 23.56_ReKi)) / 47.12_ReKi) * (InitOut%LFairyt(I)-InitOut%LAnchyi(I))/MAX(1.0_ReKi, SQRT((InitOut%LFairxt(I)-InitOut%LAnchxi(I))**2 + (InitOut%LFairyt(I)-InitOut%LAnchyi(I))**2))
++                    p%GLUZR(I,J,1) = InitOut%LFairxt(I) - 30.0_ReKi*(1.0_ReKi - p%GLUZR(I,J,6))*(InitOut%LFairxt(I)-InitOut%LAnchxi(I))/MAX(1.0_ReKi, SQRT((InitOut%LFairxt(I)-InitOut%LAnchxi(I))**2 + (InitOut%LFairyt(I)-InitOut%LAnchyi(I))**2))
++                    p%GLUZR(I,J,3) = InitOut%LFairyt(I) - 30.0_ReKi*(1.0_ReKi - p%GLUZR(I,J,6))*(InitOut%LFairyt(I)-InitOut%LAnchyi(I))/MAX(1.0_ReKi, SQRT((InitOut%LFairxt(I)-InitOut%LAnchxi(I))**2 + (InitOut%LFairyt(I)-InitOut%LAnchyi(I))**2))
++                    p%GLUZR(I,J,5) = InitOut%LAnchzi(I) + 30.0_ReKi*(1.0_ReKi - SQRT(MAX(0.0_ReKi, 1.0_ReKi - p%GLUZR(I,J,6)**2)))
++                ELSE
++                    p%GLUZR(I,J,1) = InitOut%LFairxt(I)
++                    p%GLUZR(I,J,3) = InitOut%LFairyt(I)
++                    p%GLUZR(I,J,5) = MAX(InitOut%LAnchzi(I), InitOut%LFairzt(I) - (Curv - Temp))
++                    p%GLUZR(I,J,2) = 0.0_ReKi
++                    p%GLUZR(I,J,4) = 0.0_ReKi
++                    p%GLUZR(I,J,6) = 1.0_ReKi
++                END IF
++            ELSE
++                p%GLUZR(I,J,1) = InitOut%LAnchxi(I)+(InitOut%LFairxt(I)- InitOut%LAnchxi(I))*Temp/Curv
++                p%GLUZR(I,J,3) = InitOut%LAnchyi(I)+(InitOut%LFairyt(I)- InitOut%LAnchyi(I))*Temp/Curv
++                p%GLUZR(I,J,5) = InitOut%LAnchzi(I)+(InitOut%LFairzt(I)- InitOut%LAnchzi(I))*Temp/Curv
++                p%GLUZR(I,J,2) = (InitOut%LFairxt(I)-InitOut%LAnchxi(I))/Dist
++                p%GLUZR(I,J,4) = (InitOut%LFairyt(I)-InitOut%LAnchyi(I))/Dist
++                p%GLUZR(I,J,6) = (InitOut%LFairzt(I)-InitOut%LAnchzi(I))/Dist
++            END IF
+         ENDDO  
+     ENDDO  
+       
+@@ -380,7 +406,7 @@
+    
+    if (ErrStat >= AbortErrLev) return
+ 
+-   OtherState%BottomTouch = .FALSE.  
++   OtherState%BottomTouch = .TRUE.  
+     
+    OtherState%GFORC0      = 0.0_ReKi
+    OtherState%GMASS0      = 0.0_ReKi
+@@ -456,7 +482,12 @@
+    
+    if (ErrStat >= AbortErrLev) return
+       
+-   misc%LastIndWave     = 1
++   misc%LastIndWave = 1
++   misc%STIFR = 0.0_ReKi
++   misc%RHSR = 0.0_ReKi
++   misc%ESTIF = 0.0_ReKi
++   misc%EMASS = 0.0_ReKi
++   misc%FORCE = 0.0_ReKi
+    
+    
+ END SUBROUTINE Init_miscVars
+@@ -564,7 +595,7 @@
+       C00 = 0.0
+    ENDIF
+ 
+-   Iteration1 = .FALSE.  
++   Iteration1 = .TRUE.
+    Iteration2 = .FALSE.  
+         
+    DO WHILE ((.NOT. Iteration1).OR.(.NOT. Iteration2))
+@@ -592,11 +623,11 @@
+                  ENDDO
+              ENDDO
+ 
+-             ! 2. INPUT LAGRANGIAN MULTIPLIER
++             ! 2. INPUT LAGRANGIAN MULTIPLIER (zero-strain unstretched length LUnstrLen -> TZER = 0)
+              DO I = 1,3
+                  MM=p%JDOF(I)+(NE-1)*p%NHBD
+                  z%TSN(I)=x%GLU(LEG,MM)
+-                 z%TZER(I)=p%GTZER(LEG,I+2*(NE-1))
++                 z%TZER(I)=0.0_ReKi
+              ENDDO
+ 
+              ! 3. INPUT EXTERNAL FORCE AND MASS OF PREVIOUS TIME STEP
+@@ -733,8 +764,14 @@
+            SUMB=0.0
+            SUMC=0.0
+            DO LEG = 1,p%NumLines
++               TEMP = 1.0_ReKi
++               DO I = 1,p%NumElems+1
++                   DO J = 1,p%NDIM
++                       TEMP = MAX(TEMP, ABS(misc%GLF(LEG,(I-1)*p%NHBD+2*J-1))/10.0_ReKi)
++                   ENDDO
++               ENDDO
+                DO I = 1,p%NEQ(LEG)
+-                   x%GLU(LEG,I)=x%GLU(LEG,I)+misc%GLF(LEG,I)
++                   x%GLU(LEG,I)=x%GLU(LEG,I)+misc%GLF(LEG,I)/TEMP
+                ENDDO
+ 
+                DO I = 1,p%NumElems+1
+@@ -749,11 +786,16 @@
+                ENDDO
+            ENDDO
+ 
+-           ERR1=SQRT(SUM1/SUMA)
+-           ERR2=SQRT(SUM2/SUMB)
+-           ERR3=SQRT(SUM3/SUMC)
++           ERR1=SQRT(SUM1/MAX(1.0e-12_ReKi, SUMA))
++           ERR2=SQRT(SUM2/MAX(1.0e-12_ReKi, SUMB))
++           ERR3=SQRT(SUM3/MAX(1.0e-12_ReKi, SUMC))
+ 
+-           IF(ERR1.GT.p%Eps.OR.ERR2.GT.p%Eps.OR.ERR3.GT.p%Eps.OR.OtherState%INCR.EQ.0) THEN
++           IF(ERR1.GT.p%Eps.OR.ERR2.GT.p%Eps.OR.ERR3.GT.p%Eps.OR.OtherState%INCR.EQ.0.OR.(.NOT.(ERR1.LE.p%Eps))) THEN
++               IF (.NOT.(ERR1.EQ.ERR1)) THEN
++                   ErrStat = ErrID_Fatal
++                   ErrMsg = 'FEAM_Solve:NaN in static iteration'
++                   RETURN
++               END IF
+                OtherState%INCR=OtherState%INCR+1
+                IF(OtherState%INCR.GT.p%MaxIter) THEN
+                    ErrStat = ErrID_Fatal
+@@ -761,12 +803,10 @@
+                    RETURN
+                END IF
+            ELSE IF(.NOT.OtherState%BottomTouch) THEN
+-               call wrscr('Number of iterations without Seabed :'//trim(num2lstr(OtherState%INCR)))
+                OtherState%BottomTouch = .TRUE.
+                OtherState%INCR  = 0
+                Iteration1 = .TRUE.
+            ELSE IF(OtherState%BottomTouch) THEN    
+-               call wrScr( 'Number of final iterations          :'//trim(num2lstr(OtherState%INCR)))
+                OtherState%INCR = 0 
+                Iteration2 = .TRUE.    
+ 
+@@ -945,7 +985,7 @@
+                             DO M=1,3
+                                 TEMP2 = TEMP2+p%STEN(M,J,L)*z%TSN(M)
+                             END DO
+-                            ELK(MM,NN) = TEMP2/p%Elength(NumLineIn)
++                            ELK(MM,NN) = TEMP2/p%Elength(NumLineIn) + 1.0e4_ReKi*p%SBEND(J,L)/(p%Elength(NumLineIn)**3)
+                             misc%ESTIF(MM,NN) = ELK(MM,NN)+A1*(A3* misc%EMASS(MM,NN)+A4*OtherState%EMAS0(MM,NN))*0.5
+                         ELSE
+                             misc%EMASS(MM,NN)=-p%LDMassDen(NumLineIn)*TEMP1/p%Elength(NumLineIn)
+@@ -1165,7 +1205,7 @@
+     INTEGER(IntKi),                 INTENT(  OUT)  :: ErrStat     ! Error status of the operation
+     CHARACTER(*),                   INTENT(  OUT)  :: ErrMsg      ! Error message if ErrStat /= ErrID_None
+ 
+-    INTEGER(IntKi), PARAMETER      :: NRM=1024
++    INTEGER(IntKi), PARAMETER      :: NRM=8192
+     INTEGER(IntKi), PARAMETER      :: NCM=15
+     REAL(ReKi)                     :: BAND(NRM,NCM),RHS(NRM),FACTOR
+     INTEGER(IntKi)                 :: MEQNS,NPIV,NPIVOT,LSTSUB,NROW,NCOL,ICOL,JCOL,IJK,JKI,NEQNS                                          

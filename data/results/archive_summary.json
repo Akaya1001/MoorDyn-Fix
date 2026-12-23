@@ -1,0 +1,65 @@
+{
+  "lines": 8388,
+  "hanging": 1980,
+  "hanging_no_horizontal_tension": 923,
+  "in_band": 368,
+  "high_del": 296,
+  "high_del_in_band": 172,
+  "high_del_out_of_band": 124,
+  "no_horizontal_tension": {
+    "in_band": 197,
+    "in_band_high_del": 120,
+    "out_of_band": 726,
+    "out_of_band_high_del": 4
+  },
+  "inclined": {
+    "in_band": 171,
+    "in_band_high_del": 52,
+    "out_of_band": 886,
+    "out_of_band_high_del": 120
+  },
+  "DEL_hanging": {
+    "n": 1980,
+    "median": 11.13,
+    "p95": 51.71,
+    "max": 128.62
+  },
+  "DEL_in_band": {
+    "n": 368,
+    "median": 28.26,
+    "p95": 72.46,
+    "max": 122.44
+  },
+  "DEL_out_of_band": {
+    "n": 1612,
+    "median": 9.57,
+    "p95": 38.38,
+    "max": 128.62
+  },
+  "DEL_out_of_band_no_horizontal_tension": {
+    "n": 726,
+    "median": 8.06,
+    "p95": 20.53,
+    "max": 54.17
+  },
+  "DEL_in_band_no_horizontal_tension": {
+    "n": 197,
+    "median": 36.4,
+    "p95": 79.07,
+    "max": 122.44
+  },
+  "DEL_other_lines": {
+    "n": 6408,
+    "median": 84.21,
+    "p95": 236.38,
+    "max": 404.3
+  },
+  "T_min_kn": 244.0,
+  "T_min_over_mean": 0.44,
+  "T_min_median_kn": 669.7,
+  "node_weight_kn": [
+    36.5,
+    131.4
+  ],
+  "DFF10_D25_above_1": 30
+}

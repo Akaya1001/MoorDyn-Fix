@@ -1,0 +1,10 @@
+build/
+__pycache__/
+*.pyc
+.pytest_cache/
+# The 50-line sample trajectories (about 65 MB) are part of the Zenodo archive, not of the repository
+data/trajectories/P[0-9][0-9].npz
+data/results/*.jsonl
+# timeseries_S2.npz is needed for figure 1 and small enough to keep
+MDroot.MD.out
+*.MD.out

@@ -1,0 +1,39 @@
+---------------------- FEAMOORING FILE -----------------------------------------
+FEAMooring single-line continuous-contact benchmark deck
+---------------------- SIMULATION CONTROL --------------------------------------
+False         Echo         - Echo input data
+0.00500000      DT           - Integration time step (s)
+      1       NumLines     - Number of lines
+     40       NumElem      - Number of cubic Hermite elements
+9.810000      Gravity      - Gravitational acceleration (m/s^2)
+1025.0000      WtrDens      - Water density (kg/m^3)
+   8000       MaxIter      - Maximum static iterations
+  5.00e-04      Eps          - Static iteration tolerance
+---------------------- MOORING LINES 1 -----------------------------------------
+  2.521000e+09    LEAStiff     - Axial stiffness (N)
+  587.350000    LMassDen     - Mass per unit length (kg/m)
+  76.964901    LDMassDen    - Displaced mass per unit length (kg/m)
+  0.0           LineCI       - Fluid acceleration inertia coeff (0 in still water)
+  190.158000    LineCD       - Transverse Morison drag coeff 0.5*rho*Cd*d (kg/m^2)
+  818.573000    LUnstrLen    - Unstretched length (m)
+  3.0000e+06    BottmStiff   - Quadratic seabed foundation stiffness (N/m^3)
+  667.232435    LRadAnch     - Anchor radius (m)
+  64.868667    LAngAnch     - Anchor azimuth (deg)
+  200.000000    LDpthAnch    - Anchor depth (m)
+  42.503395    LRadFair     - Fairlead radius (m)
+  60.002642    LAngFair     - Fairlead azimuth (deg)
+  15.000000    LDrftFair    - Fairlead draft (m)
+  8.901000e+05    Tension      - Initial top tension guess (N)
+  1.0E10        GSL21        - Fairlead coupling penalty stiffness X (N/m)
+  1.0E10        GSL22        - Fairlead coupling penalty stiffness Y (N/m)
+  1.0E10        GSL23        - Fairlead coupling penalty stiffness Z (N/m)
+---------------------- OUTPUT --------------------------------------------------
+False         SumPrint     - Print summary data
+          1   OutFile      - Output switch
+True          TabDelim     - Tab delimiters
+"ES10.3E2"    OutFmt       - Output format
+          0   TStart       - Start time
+              OutList      - Output channels
+"FairT1, AnchT1"
+END of input file
+--------------------------------------------------------------------------------

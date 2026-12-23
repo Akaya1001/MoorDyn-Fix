@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: >-
+  MoorDyn-Fix: seabed-contact artefacts of lumped-mass mooring models for
+  vertically hanging chains
+message: If you use this software or data, please cite it as below.
+type: software
+authors:
+  - family-names: Mondschein
+    given-names: Amar
+    affiliation: University of Stuttgart
+  - family-names: Cioni
+    given-names: Stefano
+    affiliation: Institute of Aircraft Design, University of Stuttgart
+repository-code: https://github.com/Akaya1001/MoorDyn-Fix
+license: MIT
+abstract: >-
+  Contact patch for MoorDyn-C v2.7.2 (MoorDyn-ContBed), trajectory drivers for
+  MoorDyn-F, MoorDyn-C and FEAMooring, a pre-simulation touchdown-clearance
+  check, and the benchmark data of the accompanying manuscript.
+keywords:
+  - mooring dynamics
+  - MoorDyn
+  - seabed contact
+  - fatigue
+  - floating offshore wind

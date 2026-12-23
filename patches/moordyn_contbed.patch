@@ -1,0 +1,55 @@
+diff --git a/source/Line.cpp b/source/Line.cpp
+index be47313..4870c34 100644
+--- a/source/Line.cpp
++++ b/source/Line.cpp
+@@ -1630,13 +1630,44 @@ Line::getStateDeriv(InstanceStateVarView drdt)
+ 		// tangential Froude-Krylov force
+ 		Aq[i] = rho_w * (1. + Cat) * submerged_volume * aq;
+ 
+-		// bottom contact (stiffness and damping, vertical-only for now) -
+-		// updated for general case of potentially anchor or fairlead end in
+-		// contact
++		// Directional dual-cell seabed contact regularization (MoorDyn-ContBed, MPL-2.0):
++		// Projects each node's dual control volume vertically via the upward segment
++		// inclination sin_up = clamp(qs[i].z, 0, 1):
++		//   H_dual,i = max(delta_bed,i, length * sin_up^2)
++		// Horizontally grounded segments (sin_up ~ 0) rest directly on z = wd_i (H_dual = delta_bed),
++		// shallow taut catenaries experience negligible dual-cell projection (sin_up^2 << 1),
++		// while vertically hanging touchdown columns (sin_up ~ 1) ramp continuously across H_dual = length
++		// (C^0 at u = 0, C^1 at u = 1) into a quadratic seabed foundation.
+ 		const real waterDepth = getWaterDepth(r[i][0], r[i][1]);
+-		if (r[i][2] < waterDepth) {
+-			B[i][2] = ((waterDepth - r[i][2]) * env->kb - rd[i][2] * env->cb) *
+-			          d * (length);
++		const real w_sub_i = (std::max)(real(0.0), -W[i][2]);
++		const real sin_up = (i < N) ? (std::max)(real(0.0), (std::min)(real(1.0), qs[i][2])) : real(0.0);
++		const real kb_nodal = env->kb * d * (length);
++		const real cb_nodal = env->cb * d * (length);
++		const real delta_bed_i = (w_sub_i > 0.0 && kb_nodal > 0.0)
++		    ? (std::max)(real(1e-4), w_sub_i / kb_nodal)
++		    : real(1e-3);
++		const real h_dual = (i > 0 && i < N)
++		    ? (std::max)(delta_bed_i, (length) * sin_up * sin_up)
++		    : delta_bed_i;
++		const real eta = real(0.5) * h_dual - (r[i][2] - waterDepth);
++		B[i] = vec(0.0, 0.0, 0.0);
++		if (eta > real(0.0)) {
++			const real k_cat = (h_dual > real(1e-6)) ? (w_sub_i / h_dual) : kb_nodal;
++			if (eta < h_dual) {
++				const real frac = eta / h_dual;
++				const real fn_z = frac * w_sub_i - frac * rd[i][2] * k_cat * real(0.5);
++				B[i][2] = (std::max)(real(0.0), fn_z);
++			} else {
++				const real pen_ex = eta - h_dual;
++				const real d_scale = (std::max)(delta_bed_i, real(0.25) * (length) * sin_up * sin_up);
++				const real k_quad = real(0.5) * kb_nodal / d_scale;
++				const real c_blend = (std::min)(real(1.0), pen_ex / d_scale);
++				const real c_eff = (real(1.0) - c_blend) * (k_cat * real(0.5)) + c_blend * cb_nodal;
++				const real fn_z = w_sub_i + k_cat * pen_ex + k_quad * pen_ex * pen_ex - rd[i][2] * c_eff;
++				B[i][2] = (std::max)(real(0.0), fn_z);
++			}
++		}
++		if (B[i][2] > 0.0) {
+ 
+ 			// new rough-draft addition of seabed friction
+ 			real FrictionMax =
