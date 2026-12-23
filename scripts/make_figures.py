@@ -30,7 +30,9 @@ SLACK = ["S1", "S2", "S3", "S4", "S5", "V1", "V2"]
 
 def setup() -> None:
     plt.rcParams.update({
-        "font.family": "serif", "font.size": 8.4, "axes.titlesize": 8.6, "axes.labelsize": 8.3,
+        "font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "Nimbus Sans", "DejaVu Sans"],
+        "mathtext.fontset": "custom", "mathtext.rm": "sans", "mathtext.it": "sans:italic", "mathtext.bf": "sans:bold",
+        "font.size": 8.4, "axes.titlesize": 8.6, "axes.labelsize": 8.3,
         "xtick.labelsize": 7.6, "ytick.labelsize": 7.6, "legend.fontsize": 6.8, "axes.linewidth": 0.7,
         "grid.linewidth": 0.45, "grid.alpha": 0.35, "axes.grid": True, "axes.axisbelow": True,
         "lines.linewidth": 1.3, "pdf.fonttype": 42, "legend.frameon": False,
@@ -167,7 +169,7 @@ def fig_sensitivity(df: pd.DataFrame) -> None:
     ax = axes[0, 0]
     for s in ("mdc", "contbed"):
         r = select(df, "S2", s, n=[40, 80, 160, 320, 480, 640])
-        ax.plot(r["n"], r["DEL_kn"], color=COL[s], marker=MARK[s], ms=4, label=f"{NAME[s]}, $N=40m$")
+        ax.plot(r["n"], r["DEL_kn"], color=COL[s], marker=MARK[s], ms=4, label=NAME[s])
         band = []
         for c in (40, 80, 160, 320):
             b = select(df, "S2", s, n=list(range(c - 2, c + 3)))["DEL_kn"]
@@ -258,8 +260,8 @@ def fig_sample(df: pd.DataFrame) -> None:
         xs = [value(p, u, "feam", col=c) for u in group]
         ax.scatter(xs, [value(p, u, s, col=c) for u in group], s=17, marker=mk, facecolors=fc,
                    edgecolors=COL["taut"] if fc == "none" else fc, linewidths=1.0, alpha=0.85, label=lab)
-    ax.set(xscale="log", yscale="log", xlim=lim, ylim=lim, xlabel=r"DFF$\,\cdot D_{25}$, finite element",
-           ylabel=r"DFF$\,\cdot D_{25}$, $N=40$")
+    ax.set(xscale="log", yscale="log", xlim=lim, ylim=lim, xlabel=r"DFF · $D_{25}$, finite element",
+           ylabel=r"DFF · $D_{25}$, $N=40$")
     ax.legend(loc="upper left")
     title(ax, "(b) Single-sea-state damage, 50 lines")
     save(fig, "fig04_population_dnv25.pdf")

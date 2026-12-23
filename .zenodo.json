@@ -1,0 +1,15 @@
+{
+  "title": "MoorDyn-Fix: contact patch, solver drivers and benchmark data for vertically hanging mooring chains",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "creators": [
+    {"name": "Mondschein, Amar", "affiliation": "University of Stuttgart"},
+    {"name": "Cioni, Stefano", "affiliation": "Institute of Aircraft Design, University of Stuttgart"}
+  ],
+  "description": "<p>Supplement to the manuscript \"Nodal seabed contact in MoorDyn overestimates the fatigue loads of vertically hanging mooring chains\". The archive contains a contact patch for MoorDyn-C v2.7.2, a patch for FEAMooring, drivers to run MoorDyn-F, MoorDyn-C and FEAMooring with the same fairlead motion, a check of MoorDyn input files, the platform motions of all benchmark and sample lines, and the results of all single-line simulations.</p><p>Licenses: MIT for scripts and drivers, BSD-3-Clause for the MoorDyn-C patch, Apache-2.0 for the FEAMooring patch, CC BY 4.0 for data.</p>",
+  "license": "MIT",
+  "keywords": ["mooring dynamics", "MoorDyn", "seabed contact", "fatigue", "floating offshore wind"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/Akaya1001/MoorDyn-Fix", "relation": "isSupplementTo", "scheme": "url"}
+  ]
+}

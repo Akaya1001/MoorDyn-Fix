@@ -9,7 +9,7 @@ index be47313..4870c34 100644
 -		// bottom contact (stiffness and damping, vertical-only for now) -
 -		// updated for general case of potentially anchor or fairlead end in
 -		// contact
-+		// Directional dual-cell seabed contact regularization (MoorDyn-ContBed, MPL-2.0):
++		// Directional dual-cell seabed contact regularization (MoorDyn-ContBed, BSD-3-Clause):
 +		// Projects each node's dual control volume vertically via the upward segment
 +		// inclination sin_up = clamp(qs[i].z, 0, 1):
 +		//   H_dual,i = max(delta_bed,i, length * sin_up^2)

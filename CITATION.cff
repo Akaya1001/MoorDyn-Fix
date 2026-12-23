@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 title: >-
-  MoorDyn-Fix: seabed-contact artefacts of lumped-mass mooring models for
-  vertically hanging chains
+  MoorDyn-Fix: contact patch, solver drivers and benchmark data for vertically
+  hanging mooring chains
+version: 1.0.0
 message: If you use this software or data, please cite it as below.
 type: software
 authors:

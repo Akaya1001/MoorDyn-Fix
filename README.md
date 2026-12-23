@@ -82,7 +82,7 @@ The finished results are in `data/results/campaign.csv`, one row per run.
 | `data/trajectories/` | Platform motions of the nine benchmark lines and of the five-seed runs |
 | `data/results/` | Campaign results and statistics of all 7920 lines of the farm archive |
 
-The trajectories of the 50-line sample (`P01`–`P50`) will be part of the Zenodo archive. Without them, run the
+The trajectories of the 50-line sample (`P01`–`P50`) are part of the Zenodo archive only, which `scripts/build_zenodo_archive.py` builds. Without them, run the
 campaign with `--blocks` and leave out `sample`.
 
 If you drive a mooring solver with recorded motion, read the section on boundary motion in
@@ -91,5 +91,5 @@ a hanging chain by about a quarter.
 
 ## License
 
-MIT for scripts and drivers, MPL-2.0 for the MoorDyn-C patch, Apache-2.0 for the FEAMooring patch, CC BY 4.0
+MIT for scripts and drivers, BSD-3-Clause for the MoorDyn-C patch, Apache-2.0 for the FEAMooring patch, CC BY 4.0
 for data. See [`LICENSE`](LICENSE).
